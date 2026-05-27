@@ -6,7 +6,7 @@ enum BookingStatus { pending, inUse, reviewing, done, rejected, cancelled }
 
 enum MessageType { review, signin, system }
 
-enum TeacherMessageType { booking, violation, system }
+enum TeacherMessageType { booking, system }
 
 enum AdminMessageType { alert, feedback, audit }
 
@@ -365,7 +365,7 @@ const studentMessages = [
 const violationRecords = [
   ('2026-05-15 08:15', '生科学院 D101 生物实验室', '超时未签到', '已计入'),
   ('2026-05-08 14:20', '信息学院 A201 网络实验室', '开始后取消', '已计入'),
-  ('2026-04-22 10:15', '物理学院 C301 光学室', '超时未签到', '已申诉'),
+  ('2026-04-22 10:15', '物理学院 C301 光学室', '超时未签到', '已计入'),
 ];
 
 const teacherReviews = [
@@ -480,23 +480,6 @@ const teacherMessages = [
     meta: [('待审核数', '12'), ('平均等待', '9 小时')],
     icon: Icons.pending_actions_rounded,
     actionLabel: '查看审核列表',
-    actionKey: 'review',
-    unread: true,
-  ),
-  TeacherMessage(
-    id: 'student-violation',
-    type: TeacherMessageType.violation,
-    title: '学生申诉待处理',
-    time: '今天 13:20',
-    body: '学生张明对 05-15 超时未签到判定提交申诉，称当日设备故障导致延迟签到，附图片证据。请核实后处理。',
-    meta: [
-      ('学生', '张明 (20240217)'),
-      ('违约日期', '2026-05-15 08:15'),
-      ('实验室', 'D101 生物实验室'),
-      ('申诉时间', '今天 13:18'),
-    ],
-    icon: Icons.shield_rounded,
-    actionLabel: '处理申诉',
     actionKey: 'review',
     unread: true,
   ),

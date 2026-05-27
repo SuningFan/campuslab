@@ -15,7 +15,6 @@ class _AdminViolationPageState extends State<AdminViolationPage> {
   double _banDays = 7;
   bool _autoCancel = true;
   bool _smsNotify = true;
-  bool _allowAppeal = true;
 
   @override
   Widget build(BuildContext context) {
@@ -72,13 +71,6 @@ class _AdminViolationPageState extends State<AdminViolationPage> {
                 subtitle: '同步发送短信提醒',
                 value: _smsNotify,
                 onChanged: (value) => setState(() => _smsNotify = value),
-              ),
-              const Divider(height: 1, color: Color(0xFFF1F5F9)),
-              _RuleSwitch(
-                title: '允许申诉',
-                subtitle: '学生可提交违约申诉',
-                value: _allowAppeal,
-                onChanged: (value) => setState(() => _allowAppeal = value),
               ),
             ],
           ),

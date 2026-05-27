@@ -9,12 +9,10 @@ class TeacherReviewPage extends StatefulWidget {
   const TeacherReviewPage({
     super.key,
     required this.initialReviews,
-    required this.onLogout,
     required this.onOpenMessages,
   });
 
   final List<TeacherReview> initialReviews;
-  final VoidCallback onLogout;
   final VoidCallback onOpenMessages;
 
   @override
@@ -103,18 +101,28 @@ class TeacherReviewPageState extends State<TeacherReviewPage> {
               children: [
                 Row(
                   children: [
-                    IconButton(
-                      onPressed: widget.onLogout,
-                      icon: const Icon(Icons.chevron_left_rounded, size: 30),
-                    ),
                     const Expanded(
-                      child: Text(
-                        '教师工作台',
-                        style: TextStyle(
-                          color: AppColors.ink1,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '下午好，张老师',
+                            style: TextStyle(
+                              color: AppColors.ink3,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            '教师工作台',
+                            style: TextStyle(
+                              color: AppColors.ink1,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     Stack(
@@ -127,7 +135,7 @@ class TeacherReviewPageState extends State<TeacherReviewPage> {
                         const Positioned(
                           top: 7,
                           right: 8,
-                          child: _UnreadBadge(text: '5'),
+                          child: _UnreadBadge(text: '3'),
                         ),
                       ],
                     ),

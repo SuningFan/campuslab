@@ -149,21 +149,6 @@ class ViolationPage extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () => showTodoSnack(context, '申诉入口已记录，后续接入流程'),
-                  icon: const Icon(Icons.support_agent_rounded),
-                  label: const Text('发起申诉'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
-                    minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                ),
               ],
             ),
           ),

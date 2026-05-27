@@ -3,10 +3,30 @@ import 'package:campuslab/data/mock_data.dart';
 import 'package:campuslab/widgets/common.dart';
 import 'package:flutter/material.dart';
 
-class AdminLabsPage extends StatelessWidget {
+class AdminLabsPage extends StatefulWidget {
   const AdminLabsPage({super.key, required this.onOpenDevices});
 
   final VoidCallback onOpenDevices;
+
+  @override
+  State<AdminLabsPage> createState() => _AdminLabsPageState();
+}
+
+class _AdminLabsPageState extends State<AdminLabsPage> {
+  late final Map<String, LabStatus> _statuses;
+
+  @override
+  void initState() {
+    super.initState();
+    _statuses = {for (final lab in labs) lab.name: lab.status};
+  }
+
+  void _toggleLab(Lab lab, bool enabled) {
+    setState(() {
+      _statuses[lab.name] = enabled ? LabStatus.free : LabStatus.closed;
+    });
+    showAppToast(context, enabled ? '实验室已开放' : '实验室已关闭');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +65,7 @@ class AdminLabsPage extends StatelessWidget {
           (lab) => Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: SoftCard(
-              onTap: onOpenDevices,
+              onTap: widget.onOpenDevices,
               child: Row(
                 children: [
                   Container(
@@ -66,7 +86,7 @@ class AdminLabsPage extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                lab.name.replaceAll(' ', ' '),
+                                lab.name,
                                 style: const TextStyle(
                                   color: AppColors.ink1,
                                   fontSize: 14,
@@ -74,7 +94,7 @@ class AdminLabsPage extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            StatusChip.lab(lab.status),
+                            StatusChip.lab(_statusOf(lab)),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -89,9 +109,9 @@ class AdminLabsPage extends StatelessWidget {
                     ),
                   ),
                   Switch(
-                    value: lab.status != LabStatus.closed,
+                    value: _statusOf(lab) != LabStatus.closed,
                     activeThumbColor: AppColors.primary,
-                    onChanged: (_) => showAppToast(context, '实验室状态已更新'),
+                    onChanged: (enabled) => _toggleLab(lab, enabled),
                   ),
                 ],
               ),
@@ -102,8 +122,10 @@ class AdminLabsPage extends StatelessWidget {
     );
   }
 
+  LabStatus _statusOf(Lab lab) => _statuses[lab.name] ?? lab.status;
+
   int _usage(Lab lab) {
-    return switch (lab.status) {
+    return switch (_statusOf(lab)) {
       LabStatus.free => 76,
       LabStatus.busy => 92,
       LabStatus.closed => 0,

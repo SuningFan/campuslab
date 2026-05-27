@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 class AdminDashboardPage extends StatelessWidget {
   const AdminDashboardPage({
     super.key,
-    required this.onOpenBookings,
+    required this.onOpenReport,
     required this.onOpenDevices,
     required this.onOpenAnnounce,
     required this.onSelectTab,
   });
 
-  final VoidCallback onOpenBookings;
+  final VoidCallback onOpenReport;
   final VoidCallback onOpenDevices;
   final VoidCallback onOpenAnnounce;
   final ValueChanged<int> onSelectTab;
@@ -34,7 +34,6 @@ class AdminDashboardPage extends StatelessWidget {
               label: '总用户数',
               value: '4,285',
               trend: '↑ 12% 较上月',
-              onTap: () => onSelectTab(3),
             ),
             _StatCard(
               icon: Icons.domain_rounded,
@@ -48,7 +47,6 @@ class AdminDashboardPage extends StatelessWidget {
               label: '今日预约',
               value: '128',
               trend: '24 待审核',
-              onTap: onOpenBookings,
             ),
             _StatCard(
               icon: Icons.error_outline_rounded,
@@ -65,7 +63,11 @@ class AdminDashboardPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SectionHeader(title: '预约趋势（近 7 天）', actionText: '查看完整报表 ›'),
+              SectionHeader(
+                title: '预约趋势（近 7 天）',
+                actionText: '查看完整报表 ›',
+                onAction: onOpenReport,
+              ),
               const SizedBox(height: 16),
               SizedBox(
                 height: 150,
@@ -111,9 +113,9 @@ class AdminDashboardPage extends StatelessWidget {
           childAspectRatio: 1.45,
           children: [
             _QuickAction(
-              icon: Icons.event_note_rounded,
-              title: '预约管理',
-              onTap: onOpenBookings,
+              icon: Icons.bar_chart_rounded,
+              title: '完整报表',
+              onTap: onOpenReport,
             ),
             _QuickAction(
               icon: Icons.build_rounded,
@@ -143,7 +145,7 @@ class _StatCard extends StatelessWidget {
     required this.label,
     required this.value,
     required this.trend,
-    required this.onTap,
+    this.onTap,
     this.danger = false,
   });
 
@@ -151,7 +153,7 @@ class _StatCard extends StatelessWidget {
   final String label;
   final String value;
   final String trend;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool danger;
 
   @override

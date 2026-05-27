@@ -10,6 +10,7 @@ import 'package:campuslab/features/student/in_use_page.dart';
 import 'package:campuslab/features/student/lab_detail_page.dart';
 import 'package:campuslab/features/student/labs_page.dart';
 import 'package:campuslab/features/student/messages_page.dart';
+import 'package:campuslab/features/student/my_feedback_page.dart';
 import 'package:campuslab/features/student/profile_page.dart';
 import 'package:campuslab/features/student/scan_page.dart';
 import 'package:flutter/material.dart';
@@ -81,6 +82,10 @@ class _StudentShellState extends State<StudentShell> {
     pushPage(context, FeedbackPage(onDone: () => _selectRootTab(0)));
   }
 
+  void _openMyFeedbacks() {
+    pushPage(context, const MyFeedbackPage());
+  }
+
   void _handleMessageAction(String actionKey) {
     switch (actionKey) {
       case 'bookings':
@@ -132,6 +137,7 @@ class _StudentShellState extends State<StudentShell> {
             onLogout: widget.onLogout,
             onOpenMessages: _openMessages,
             onOpenViolation: _openViolation,
+            onOpenFeedbacks: _openMyFeedbacks,
           ),
         ],
       ),

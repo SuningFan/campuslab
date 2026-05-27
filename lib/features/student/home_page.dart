@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:campuslab/app/theme.dart';
 import 'package:campuslab/data/mock_data.dart';
 import 'package:campuslab/widgets/common.dart';
@@ -154,79 +156,187 @@ class _HomeHeader extends StatelessWidget {
   }
 }
 
-class _AnnouncementBanner extends StatelessWidget {
+class _AnnouncementBanner extends StatefulWidget {
   const _AnnouncementBanner({required this.onOpenAnnouncement});
 
   final VoidCallback onOpenAnnouncement;
 
   @override
+  State<_AnnouncementBanner> createState() => _AnnouncementBannerState();
+}
+
+class _AnnouncementBannerState extends State<_AnnouncementBanner> {
+  static const _notices = [
+    _BannerNotice(
+      title: '新学期实验室开放时间调整',
+      summary: '工作日延长至 22:00，周末开放至 18:00',
+      icon: Icons.campaign_rounded,
+      colors: [AppColors.primaryDark, AppColors.primary, Color(0xFF3B82F6)],
+    ),
+    _BannerNotice(
+      title: 'A101 机房周五晚间维护',
+      summary: '19:00 后暂停预约，已预约同学请改选时段',
+      icon: Icons.build_circle_rounded,
+      colors: [Color(0xFF0F766E), Color(0xFF14B8A6), Color(0xFF38BDF8)],
+    ),
+    _BannerNotice(
+      title: '端午假期实验室开放安排',
+      summary: '假期每日 09:00 - 18:00 开放部分实验室',
+      icon: Icons.event_available_rounded,
+      colors: [Color(0xFF7C2D12), Color(0xFFEA580C), Color(0xFFF59E0B)],
+    ),
+  ];
+
+  late final PageController _controller;
+  Timer? _timer;
+  int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = PageController();
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || !_controller.hasClients) return;
+      final next = (_index + 1) % _notices.length;
+      _controller.animateToPage(
+        next,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(18),
-      onTap: onOpenAnnouncement,
+      onTap: widget.onOpenAnnouncement,
       child: Container(
         height: 128,
-        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.primaryDark,
-              AppColors.primary,
-              Color(0xFF3B82F6),
-            ],
-          ),
           borderRadius: BorderRadius.circular(18),
           boxShadow: cardShadow,
         ),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -18,
-              bottom: -28,
-              child: Icon(
-                Icons.science_rounded,
-                size: 120,
-                color: Colors.white.withValues(alpha: 0.12),
-              ),
-            ),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  '通知公告',
-                  style: TextStyle(
-                    color: Color(0xFFBFDBFE),
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 7),
-                Text(
-                  '新学期实验室开放时间调整公告',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    height: 1.25,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 12),
-                Row(
-                  children: [
-                    _PagerDot(active: true),
-                    SizedBox(width: 5),
-                    _PagerDot(active: false),
-                    SizedBox(width: 5),
-                    _PagerDot(active: false),
-                  ],
-                ),
-              ],
-            ),
-          ],
+        clipBehavior: Clip.antiAlias,
+        child: PageView.builder(
+          controller: _controller,
+          itemCount: _notices.length,
+          onPageChanged: (value) => setState(() => _index = value),
+          itemBuilder: (context, index) {
+            final notice = _notices[index];
+            return _BannerPanel(
+              notice: notice,
+              activeIndex: _index,
+              count: _notices.length,
+            );
+          },
         ),
+      ),
+    );
+  }
+}
+
+class _BannerNotice {
+  const _BannerNotice({
+    required this.title,
+    required this.summary,
+    required this.icon,
+    required this.colors,
+  });
+
+  final String title;
+  final String summary;
+  final IconData icon;
+  final List<Color> colors;
+}
+
+class _BannerPanel extends StatelessWidget {
+  const _BannerPanel({
+    required this.notice,
+    required this.activeIndex,
+    required this.count,
+  });
+
+  final _BannerNotice notice;
+  final int activeIndex;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: notice.colors,
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -18,
+            bottom: -28,
+            child: Icon(
+              notice.icon,
+              size: 120,
+              color: Colors.white.withValues(alpha: 0.14),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                '通知公告',
+                style: TextStyle(
+                  color: Color(0xFFE0F2FE),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                notice.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  height: 1.25,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                notice.summary,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFFE0F2FE),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: List.generate(count, (index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 5),
+                    child: _PagerDot(active: index == activeIndex),
+                  );
+                }),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

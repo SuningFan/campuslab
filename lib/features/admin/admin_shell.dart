@@ -1,10 +1,11 @@
 import 'package:campuslab/app/theme.dart';
 import 'package:campuslab/features/admin/admin_announce_page.dart';
-import 'package:campuslab/features/admin/admin_bookings_page.dart';
 import 'package:campuslab/features/admin/admin_dashboard_page.dart';
 import 'package:campuslab/features/admin/admin_devices_page.dart';
 import 'package:campuslab/features/admin/admin_labs_page.dart';
 import 'package:campuslab/features/admin/admin_messages_page.dart';
+import 'package:campuslab/features/admin/admin_profile_page.dart';
+import 'package:campuslab/features/admin/admin_report_page.dart';
 import 'package:campuslab/features/admin/admin_settings_page.dart';
 import 'package:campuslab/features/admin/admin_violation_page.dart';
 import 'package:campuslab/widgets/common.dart';
@@ -46,13 +47,13 @@ class _AdminShellState extends State<AdminShell> {
     );
   }
 
-  void _openBookings() => pushPage(context, const AdminBookingsPage());
+  void _openReport() => pushPage(context, const AdminReportPage());
   void _openDevices() => pushPage(context, const AdminDevicesPage());
   void _openAnnounce() => pushPage(context, const AdminAnnouncePage());
 
   @override
   Widget build(BuildContext context) {
-    final titles = ['管理中心', '实验室管理', '违约配置', '系统设置'];
+    final titles = ['管理中心', '实验室管理', '违约配置', '系统设置', '我的'];
     return Scaffold(
       body: Column(
         children: [
@@ -67,16 +68,22 @@ class _AdminShellState extends State<AdminShell> {
               color: Colors.white,
               border: Border(bottom: BorderSide(color: AppColors.line)),
             ),
-            child: Column(
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: widget.onLogout,
-                      icon: const Icon(Icons.chevron_left_rounded, size: 30),
-                    ),
-                    Expanded(
-                      child: Text(
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '下午好，管理员',
+                        style: TextStyle(
+                          color: AppColors.ink3,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
                         titles[_currentIndex],
                         style: const TextStyle(
                           color: AppColors.ink1,
@@ -84,64 +91,31 @@ class _AdminShellState extends State<AdminShell> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                    ),
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        IconButton(
-                          onPressed: _openMessages,
-                          icon: const Icon(Icons.notifications_none_rounded),
-                        ),
-                        const Positioned(
-                          top: 7,
-                          right: 8,
-                          child: CircleAvatar(
-                            radius: 8,
-                            backgroundColor: AppColors.danger,
-                            child: Text(
-                              '4',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 6),
-                const Row(
+                Stack(
+                  clipBehavior: Clip.none,
                   children: [
-                    SizedBox(width: 48),
-                    CircleAvatar(
-                      radius: 18,
-                      backgroundColor: AppColors.primarySoft,
-                      child: Icon(
-                        Icons.admin_panel_settings_rounded,
-                        color: AppColors.primary,
-                        size: 20,
-                      ),
+                    IconButton(
+                      onPressed: _openMessages,
+                      icon: const Icon(Icons.notifications_none_rounded),
                     ),
-                    SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '管理员',
+                    const Positioned(
+                      top: 7,
+                      right: 8,
+                      child: CircleAvatar(
+                        radius: 8,
+                        backgroundColor: AppColors.danger,
+                        child: Text(
+                          '4',
                           style: TextStyle(
-                            color: AppColors.ink2,
-                            fontSize: 13,
+                            color: Colors.white,
+                            fontSize: 9,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
-                        Text(
-                          '系统管理权限',
-                          style: TextStyle(color: AppColors.ink4, fontSize: 11),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
@@ -153,14 +127,15 @@ class _AdminShellState extends State<AdminShell> {
               index: _currentIndex,
               children: [
                 AdminDashboardPage(
-                  onOpenBookings: _openBookings,
+                  onOpenReport: _openReport,
                   onOpenDevices: _openDevices,
                   onOpenAnnounce: _openAnnounce,
                   onSelectTab: _selectTab,
                 ),
                 AdminLabsPage(onOpenDevices: _openDevices),
                 const AdminViolationPage(),
-                AdminSettingsPage(onLogout: widget.onLogout),
+                const AdminSettingsPage(),
+                AdminProfilePage(onLogout: widget.onLogout),
               ],
             ),
           ),
@@ -202,6 +177,12 @@ class _AdminShellState extends State<AdminShell> {
               label: '系统设置',
               selected: _currentIndex == 3,
               onTap: () => _selectTab(3),
+            ),
+            _AdminTab(
+              icon: Icons.person_rounded,
+              label: '我的',
+              selected: _currentIndex == 4,
+              onTap: () => _selectTab(4),
             ),
           ],
         ),

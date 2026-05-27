@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 enum TeacherMessageFilter {
   all('全部'),
   booking('预约'),
-  violation('违约'),
   system('系统');
 
   const TeacherMessageFilter(this.label);
@@ -36,8 +35,6 @@ class _TeacherMessagesPageState extends State<TeacherMessagesPage> {
         TeacherMessageFilter.all => true,
         TeacherMessageFilter.booking =>
           message.type == TeacherMessageType.booking,
-        TeacherMessageFilter.violation =>
-          message.type == TeacherMessageType.violation,
         TeacherMessageFilter.system =>
           message.type == TeacherMessageType.system,
       };
@@ -373,7 +370,6 @@ class _MessageMetaRow extends StatelessWidget {
 (Color, Color) _tone(TeacherMessageType type) {
   return switch (type) {
     TeacherMessageType.booking => (AppColors.primary, AppColors.primarySoft),
-    TeacherMessageType.violation => (AppColors.danger, AppColors.dangerBg),
     TeacherMessageType.system => (AppColors.warning, AppColors.warningBg),
   };
 }
@@ -381,7 +377,6 @@ class _MessageMetaRow extends StatelessWidget {
 String _typeLabel(TeacherMessageType type) {
   return switch (type) {
     TeacherMessageType.booking => '预约通知',
-    TeacherMessageType.violation => '违约提醒',
     TeacherMessageType.system => '系统通知',
   };
 }
