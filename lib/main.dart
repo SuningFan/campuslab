@@ -1,7 +1,9 @@
 import 'package:campuslab/app/role.dart';
 import 'package:campuslab/app/theme.dart';
+import 'package:campuslab/features/admin/admin_shell.dart';
 import 'package:campuslab/features/auth/login_page.dart';
 import 'package:campuslab/features/student/student_shell.dart';
+import 'package:campuslab/features/teacher/teacher_shell.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -40,7 +42,11 @@ class _CampusLabAppState extends State<CampusLabApp> {
       title: 'CampusLab',
       theme: AppTheme.light,
       home: _isLoggedIn
-          ? StudentShell(role: _role, onLogout: _logout)
+          ? switch (_role) {
+              UserRole.teacher => TeacherShell(onLogout: _logout),
+              UserRole.admin => AdminShell(onLogout: _logout),
+              UserRole.student => StudentShell(role: _role, onLogout: _logout),
+            }
           : LoginPage(onLogin: _login),
     );
   }
